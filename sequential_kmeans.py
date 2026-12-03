@@ -4,9 +4,12 @@ import threading
 import warnings
 from contextlib import nullcontext
 
-import numpy as np
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 
-from kmeans_core import (
+import numpy as np  # noqa: E402
+
+from kmeans_core import (  # noqa: E402
     partial_sums,
     update_centers,
     scaled_tol,

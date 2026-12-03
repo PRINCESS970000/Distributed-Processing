@@ -22,6 +22,12 @@ from data_manager import (
 )
 from kmeans_core import partial_sums, update_centers, combine_partials, scaled_tol, center_shift
 from sequential_kmeans import run_sequential_kmeans
+from multicore_kmeans import run_multicore_kmeans
+
+try:
+    from dask_kmeans import run_dask_kmeans
+except ImportError:
+    run_dask_kmeans = None
 
 sklearn_cluster = pytest.importorskip("sklearn.cluster")
 SklearnKMeans = sklearn_cluster.KMeans
@@ -32,9 +38,10 @@ SklearnKMeans = sklearn_cluster.KMeans
 # ----------------------------------------------------------------------------
 MODES = {
     "sequential": run_sequential_kmeans,
-    # "multicore": run_multicore_kmeans,
-    # "dask": run_dask_kmeans,
+    "multicore": run_multicore_kmeans,
 }
+if run_dask_kmeans is not None:
+    MODES["dask"] = run_dask_kmeans
 
 
 def run_chunked_reference(data, init_centers, chunk_size, max_iter=300, tol=1e-6):

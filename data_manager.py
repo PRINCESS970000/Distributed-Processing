@@ -1,5 +1,4 @@
-
- import os
+import os
 import warnings
 
 # Keep BLAS/OpenMP single-threaded so "Sequential" is really one core and the
