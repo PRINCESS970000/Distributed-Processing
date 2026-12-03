@@ -5,4 +5,5 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+dask-worker-space/
 multicore_experiment_results.csv
