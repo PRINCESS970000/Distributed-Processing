@@ -417,7 +417,20 @@ def _build_pdf_styles():
 
 
 def _styled_table(data: list[list[str]], col_widths: list[float] | None = None) -> Table:
-    table = Table(data, colWidths=col_widths, repeatRows=1)
+    cell_left = ParagraphStyle("ExpCellL", fontName="Helvetica", fontSize=7.8, leading=10, textColor=colors.HexColor("#1E293B"))
+    cell_center = ParagraphStyle("ExpCellC", parent=cell_left, alignment=1)
+    wrapped = [data[0]]
+    for row in data[1:]:
+        new_row = []
+        for idx, val in enumerate(row):
+            txt = str(val)
+            if len(txt) > 26:
+                new_row.append(Paragraph(txt, cell_left if idx == 0 else cell_center))
+            else:
+                new_row.append(txt)
+        wrapped.append(new_row)
+
+    table = Table(wrapped, colWidths=col_widths, repeatRows=1)
     table.setStyle(
         TableStyle(
             [
