@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+dask-worker-space/
+multicore_experiment_results.csv
+
+# GUI experiment history (local to each machine)
+results/gui_history.json
+results/*.tmp

@@ -1,0 +1,20 @@
+{
+  "n_samples": 1000000,
+  "k": 5,
+  "n_workers": 4,
+  "chunk_size": 50000,
+  "n_chunks": 20,
+  "iterations": 6,
+  "seq_total_time_s": 0.9377448000013828,
+  "multicore_total_time_s": 2.0254093000003195,
+  "multicore_first_task_s": 1.4649355999990803,
+  "dask_cold_total_time_s": 2.984366200000295,
+  "dask_warm_total_time_s": 0.9259178000011161,
+  "dask_cluster_boot_s": 1.7921115000008285,
+  "dask_scatter_replicate_s": 0.051865299999917625,
+  "dask_warm_compute_sum_s": 1.3446571999884327,
+  "dask_warm_wall_parallel_s": 0.6731756000008318,
+  "dask_warm_utilization_pct": 49.93708922258811,
+  "dask_warm_imbalance_ratio": 1.1034797371807572,
+  "data_payload_mb": 15.259
+}
