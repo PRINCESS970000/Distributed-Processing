@@ -242,8 +242,8 @@ def run_multicore_kmeans(
                 converged = True
                 break
 
-        # final inertia with the converged centers (same as Sequential)
-        if iterations_done > 0 or not stopped:
+        # final inertia with the converged centers (skip if stopped early)
+        if not stopped:
             partials, _, _ = run_round(-1, centers)
             _, _, inertia = combine_partials(partials)
 

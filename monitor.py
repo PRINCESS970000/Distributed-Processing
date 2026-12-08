@@ -1,7 +1,10 @@
 import os
 import threading
 import time
-import psutil
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 
 class SystemMonitor:
@@ -20,6 +23,8 @@ class SystemMonitor:
         self._lock = threading.Lock()
 
     def _ram_mb(self):
+        if psutil is None:
+            return 0.0
         me = psutil.Process(os.getpid())
         total = me.memory_info().rss
         for c in me.children(recursive=True):
@@ -30,11 +35,13 @@ class SystemMonitor:
         return total / (1024 * 1024)
 
     def _loop(self):
-        psutil.cpu_percent(interval=None)
+        if psutil is not None:
+            psutil.cpu_percent(interval=None)
         while not self._stop.is_set():
             time.sleep(self.interval)
+            cpu_val = psutil.cpu_percent(interval=None) if psutil is not None else 0.0
             s = {"t": time.perf_counter() - self._t0,
-                 "cpu": psutil.cpu_percent(interval=None),
+                 "cpu": cpu_val,
                  "ram_mb": self._ram_mb()}
             with self._lock:
                 self.samples.append(s)
@@ -71,6 +78,10 @@ class SystemMonitor:
                 "failed_tasks": self.failed_tasks,
                 "rescheduled_tasks": self.rescheduled_tasks,
             }
+
+    def latest_sample(self):
+        with self._lock:
+            return dict(self.samples[-1]) if self.samples else None
 
 
 def run_monitored(fn, *args, interval=0.5, **kwargs):

@@ -239,6 +239,7 @@ class ExperimentRunner(threading.Thread):
         self._kills_this_job = 0
         self._auto_kill_done = False
         self._lost_tasks: list[tuple[int, int]] = []  # (iteration, chunk) running on a killed worker
+        self._dask_run_completed = 0
 
     # ---------------------------------------------------------------- helpers
     def _emit(self, kind: str, payload: Any = None):
@@ -282,6 +283,8 @@ class ExperimentRunner(threading.Thread):
         def _done(fut):
             try:
                 if fut.status == "finished":
+                    with self._dask_lock:
+                        self._dask_run_completed += 1
                     self._counters(completed=1)
             except Exception:
                 pass
@@ -326,7 +329,6 @@ class ExperimentRunner(threading.Thread):
                     lost.append((int(m.group(1)), int(m.group(2))))
             with self._dask_lock:
                 self._lost_tasks.extend(lost)
-            self._counters(failed=len(lost), rescheduled=len(lost))
             self.live.set(fault_status="Worker killed - unfinished tasks being rescheduled")
             self._log(f"[FAULT INJECTED] Killed Dask worker {info['worker_name']} "
                       f"({info['worker_address']}, pid={info['pid']}). {len(lost)} unfinished task(s) "
@@ -485,6 +487,7 @@ class ExperimentRunner(threading.Thread):
             self._dask_job_active = True
             self._kills_this_job = 0
             self._lost_tasks = []
+            self._dask_run_completed = 0
         self.live.set(fault_status="Healthy")
         try:
             result = run_dask_kmeans(
@@ -498,6 +501,11 @@ class ExperimentRunner(threading.Thread):
         finally:
             with self._dask_lock:
                 self._dask_job_active = False
+        with self._dask_lock:
+            counted = self._dask_run_completed
+        missing_completed = max(0, int(result.get("completed_tasks") or 0) - counted)
+        if missing_completed:
+            self._counters(completed=missing_completed)
         result["scheduler"] = "Dask scheduler (dynamic, work stealing)"
 
         with self._dask_lock:
@@ -1367,7 +1375,7 @@ class KMeansApp(ctk.CTk):
 
         # rolling chart (once per second while running)
         now = time.perf_counter()
-        last = self.monitor.samples[-1] if (running and self.monitor.samples) else None
+        last = self.monitor.latest_sample() if running else None
         if last is not None and (not self.cpu_hist or self.cpu_hist[-1][0] != last["t"]):
             self.cpu_hist.append((last["t"], last["cpu"]))
             self.ram_hist.append((last["t"], last["ram_mb"]))

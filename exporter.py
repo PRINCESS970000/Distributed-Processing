@@ -23,6 +23,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Sequence
+from xml.sax.saxutils import escape as _xml_escape
 
 import numpy as np
 from reportlab.lib import colors
@@ -425,7 +426,7 @@ def _styled_table(data: list[list[str]], col_widths: list[float] | None = None) 
         for idx, val in enumerate(row):
             txt = str(val)
             if len(txt) > 26:
-                new_row.append(Paragraph(txt, cell_left if idx == 0 else cell_center))
+                new_row.append(Paragraph(_xml_escape(txt), cell_left if idx == 0 else cell_center))
             else:
                 new_row.append(txt)
         wrapped.append(new_row)
@@ -482,7 +483,7 @@ def generate_pdf_report(
     story: list[Any] = []
 
     # 1. Project title and report date
-    story.append(Paragraph(project_title, styles["ReportTitle"]))
+    story.append(Paragraph(_xml_escape(project_title), styles["ReportTitle"]))
     story.append(
         Paragraph(
             f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | "
@@ -722,7 +723,7 @@ def generate_pdf_report(
             observations.append("Execute benchmarks to populate automated performance observations.")
 
         for obs in observations:
-            story.append(Paragraph(f"• {obs}", styles["BodyTextCustom"]))
+            story.append(Paragraph(f"• {_xml_escape(obs)}", styles["BodyTextCustom"]))
 
         doc = SimpleDocTemplate(
             str(out_path),

@@ -38,7 +38,7 @@ End-to-end simulation and verification pipeline:
 
 ```bash
 python fault_tolerance.py
-pytest test_dask_fault_tolerance.py -v
+pytest test_kmeans.py -v
 ```
 
 ### Verified Test Coverage

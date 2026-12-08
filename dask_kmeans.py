@@ -19,22 +19,13 @@ import dask.config  # noqa: E402
 import numpy as np  # noqa: E402
 from dask.distributed import Client, LocalCluster, as_completed, get_worker  # noqa: E402
 
-try:  # noqa: E402
-    from kmeans_core import (
-        partial_sums,
-        update_centers,
-        combine_partials,
-        scaled_tol,
-        center_shift,
-    )
-except ImportError:  # noqa: E402
-    from Kmeans_core import (
-        partial_sums,
-        update_centers,
-        combine_partials,
-        scaled_tol,
-        center_shift,
-    )
+from kmeans_core import (  # noqa: E402
+    partial_sums,
+    update_centers,
+    combine_partials,
+    scaled_tol,
+    center_shift,
+)
 
 try:  # noqa: E402
     from scheduler import compute_load_metrics
@@ -257,7 +248,7 @@ def run_dask_kmeans(
             on_round_submitted(round_id, futures, client)
 
         partials = [None] * n_chunks
-        ac = as_completed(futures, with_results=True)
+        ac = as_completed(futures, with_results=True, raise_errors=False)
         for fut, res in ac:
             cid = future_to_cid[fut]
             known_workers = _detect_worker_changes(
@@ -360,7 +351,7 @@ def run_dask_kmeans(
                 converged = True
                 break
 
-        if iterations_done > 0 or not stopped:
+        if not stopped:
             final_partials = _run_round(-1, centers, chunk_futures)
             _, _, inertia = combine_partials(final_partials)
 
@@ -417,10 +408,7 @@ def run_dask_kmeans(
 
 
 if __name__ == "__main__":
-    try:
-        from data_manager import generate_synthetic_data, initialize_centers
-    except ImportError:
-        from Data_manager import generate_synthetic_data, initialize_centers
+    from data_manager import generate_synthetic_data, initialize_centers
 
     X = generate_synthetic_data(100_000, n_features=2, n_clusters=5, seed=42)
     C0 = initialize_centers(X, 5, seed=42)

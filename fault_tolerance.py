@@ -29,22 +29,13 @@ except ImportError:
 
 from dask_kmeans import create_dask_cluster, run_dask_kmeans  # noqa: E402
 
-try:  # noqa: E402
-    from kmeans_core import (
-        partial_sums,
-        update_centers,
-        combine_partials,
-        scaled_tol,
-        center_shift,
-    )
-except ImportError:  # noqa: E402
-    from Kmeans_core import (
-        partial_sums,
-        update_centers,
-        combine_partials,
-        scaled_tol,
-        center_shift,
-    )
+from kmeans_core import (  # noqa: E402
+    partial_sums,
+    update_centers,
+    combine_partials,
+    scaled_tol,
+    center_shift,
+)
 
 logger = logging.getLogger(__name__)
 

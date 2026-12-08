@@ -13,6 +13,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as _xml_escape
 
 import matplotlib.patches as mpatches
 import numpy as np
@@ -124,7 +125,7 @@ def _table(rows: list[list[str]], col_widths: list[float]) -> Table:
             txt = str(val)
             if len(txt) > 22:
                 st = cell_style if idx == 0 else cell_style_center
-                new_r.append(Paragraph(txt, st))
+                new_r.append(Paragraph(_xml_escape(txt), st))
             else:
                 new_r.append(txt)
         wrapped_rows.append(new_r)

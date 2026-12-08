@@ -108,8 +108,10 @@ def run_sequential_kmeans(
                 converged = True
                 break
 
-        # Final inertia computed with the converged centers
-        _, _, inertia = partial_sums(data, centers)
+        # Final inertia computed with the converged centers (skip if stopped early)
+        inertia = 0.0
+        if not stopped:
+            _, _, inertia = partial_sums(data, centers)
 
     total_time = time.perf_counter() - t_start
     cpu_time = time.process_time() - cpu_start
